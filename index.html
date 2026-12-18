@@ -112,6 +112,19 @@
   .row label.opt{padding:3px 10px; border:1px solid var(--line); border-radius:20px}
   .sub{margin-left:18px; border-left:2px solid var(--line); padding-left:8px}
   .andlbl{font-size:11px; letter-spacing:1px; color:var(--muted); margin:5px 0 1px; text-transform:uppercase}
+  .holding{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:15px; letter-spacing:3px;
+    margin:0 0 4px; color:var(--muted)}
+  .leadrow{display:flex; align-items:center; gap:8px; margin:3px 0}
+  .leadrow .who{flex:none; font-size:10.5px; letter-spacing:.5px; text-transform:uppercase;
+    color:var(--muted); min-width:48px}
+  .cards{display:flex; gap:4px; flex-wrap:wrap}
+  .cardbtn{position:relative; border:1px solid var(--line); border-radius:6px; padding:3px 0;
+    width:34px; text-align:center; cursor:pointer;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13.5px}
+  .cardbtn:hover{border-color:var(--accent)}
+  .cardbtn.on{background:var(--accent); color:#fff; border-color:var(--accent)}
+  @media (prefers-color-scheme: dark){ .cardbtn.on{color:#10231a} }
+  .cardbtn input{position:absolute; opacity:0; width:0; height:0; margin:0}
   .two{display:flex; gap:10px; flex-wrap:wrap}
   .twof{flex:1 1 120px; display:flex; align-items:center; gap:5px; min-width:0}
   .twof span{font-size:10.5px; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); white-space:nowrap}
@@ -556,21 +569,21 @@ const FORM = [
 ]},
 
 {t:"Opening leads \u2014 which card", short:"Lead table", items:[
- {id:"ldxx",    type:"two", q:"x x"},
- {id:"ldxxx",   type:"two", q:"x x x"},
- {id:"ldxxxx",  type:"two", q:"x x x x"},
- {id:"ldHxx",   type:"two", q:"H x x (one honour)"},
- {id:"ldAKx",   type:"two", q:"A K x"},
- {id:"ldAKJx",  type:"two", q:"A K J x"},
- {id:"ldKQx",   type:"two", q:"K Q x"},
- {id:"ldKQJx",  type:"two", q:"K Q J x"},
- {id:"ldQJx",   type:"two", q:"Q J x"},
- {id:"ldQJTx",  type:"two", q:"Q J 10 x"},
- {id:"ldJTx",   type:"two", q:"J 10 x"},
- {id:"ldKJTx",  type:"two", q:"K J 10 x"},
- {id:"ldAQJx",  type:"two", q:"A Q J x"},
- {id:"ldAJTx",  type:"two", q:"A J 10 x"},
- {id:"ldKT9x",  type:"two", q:"K 10 9 x"},
+ {id:"ldxx",    type:"lead", cards:["x","x"]},
+ {id:"ldxxx",   type:"lead", cards:["x","x","x"]},
+ {id:"ldxxxx",  type:"lead", cards:["x","x","x","x"]},
+ {id:"ldHxx",   type:"lead", cards:["H","x","x"]},
+ {id:"ldAKx",   type:"lead", cards:["A","K","x"]},
+ {id:"ldAKJx",  type:"lead", cards:["A","K","J","x"]},
+ {id:"ldKQx",   type:"lead", cards:["K","Q","x"]},
+ {id:"ldKQJx",  type:"lead", cards:["K","Q","J","x"]},
+ {id:"ldQJx",   type:"lead", cards:["Q","J","x"]},
+ {id:"ldQJTx",  type:"lead", cards:["Q","J","10","x"]},
+ {id:"ldJTx",   type:"lead", cards:["J","10","x"]},
+ {id:"ldKJTx",  type:"lead", cards:["K","J","10","x"]},
+ {id:"ldAQJx",  type:"lead", cards:["A","Q","J","x"]},
+ {id:"ldAJTx",  type:"lead", cards:["A","J","10","x"]},
+ {id:"ldKT9x",  type:"lead", cards:["K","10","9","x"]},
  {id:"ldnotes", type:"area", q:"Lead exceptions"}
 ]},
 
@@ -612,6 +625,9 @@ function groups(it){
   if (it.type === 'two') return [
     {id:it.id+'_s', type:'free', o:null, tag:'vs suit'},
     {id:it.id+'_n', type:'free', o:null, tag:'vs NT'}];
+  if (it.type === 'lead') return [
+    {id:it.id+'_s', type:'cards', o:it.cards, tag:'vs suit'},
+    {id:it.id+'_n', type:'cards', o:it.cards, tag:'vs NT'}];
   const g = [{id:it.id, type:it.type, o:it.o, tag:''}];
   if (it.extra) g.push({id:it.extra.id, type:it.extra.type, o:it.extra.o, tag:it.extra.tag||''});
   if (it.sub)   g.push({id:it.sub.id,   type:it.sub.type,   o:it.sub.o,   tag:it.sub.tag||'then', indent:true});
@@ -678,7 +694,20 @@ function renderFill(){
       const inline = it.type === 'yesno';
       body += '<div class="item' + (inline ? ' yesno' : '') + (it.type === 'two' ? ' lead' : '') + '">';
       if (it.q) body += '<div class="q">' + suitify(it.q) + '</div>';
-      if (it.type === 'two'){
+      if (it.type === 'lead'){
+        body += '<div class="holding">' + it.cards.join(' ') + '</div>';
+        gs.forEach(function(g){
+          body += '<div class="leadrow"><span class="who">' + g.tag + '</span><div class="cards">';
+          g.o.forEach(function(c, i){
+            const on = ans[g.id] === String(i);
+            body += '<label class="cardbtn' + (on?' on':'') + '">' +
+              '<input type="radio" name="' + g.id + '" data-g="' + g.id + '" data-v="' + i +
+              '" data-t="radio"' + (on?' checked':'') + '>' + c + '</label>';
+          });
+          body += '</div></div>';
+        });
+        body += '<button class="clear" data-clear="'+it.id+'">clear</button>';
+      } else if (it.type === 'two'){
         body += '<div class="two">';
         gs.forEach(function(g){
           body += '<label class="twof"><span>'+g.tag+'</span>' +
@@ -716,9 +745,17 @@ function updateCounts(){
 }
 
 /* ============ COMPARE VIEW ============ */
+const ORD = ['1st','2nd','3rd','4th','5th'];
 function valText(g, ans, raw){
   const v = ans[g.id];
   const f = raw ? String : suitify;
+  if (g.type === 'cards'){
+    if (v === undefined || v === null || v === '') return null;
+    const i = Number(v);
+    if (!isFinite(i) || g.o[i] === undefined) return raw ? String(v) : esc(v);
+    return g.o.map(function(c, j){ return j === i ? '[' + c + ']' : c; }).join(' ') +
+      '  \u2014  ' + (ORD[i] || (i+1)) + ' card';
+  }
   if (g.type === 'free') return (v && String(v).trim()) ? (raw ? String(v) : esc(v)) : null;
   if (g.type === 'radio') return (v === undefined || v === null || v === '') ? null : f(g.o[Number(v)]);
   const list = v || [];
