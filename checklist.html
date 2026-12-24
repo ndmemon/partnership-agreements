@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Partnership Checklist</title>
+<meta name="claude:search" content="A fillable version of the standard two-over-one bridge partnership checklist, covering general approach, responder's first and second bids, opener's rebid after a 2-over-1, and forcing notrump auctions. Players tick their agreements with radio buttons and checkboxes instead of pencil blanks, keep a separate sheet per partner, and compare two sheets side by side to find disagreements. Looks like a printed bridge convention form, set in two columns with suit symbols.">
+<style>
+  :root{
+    --bg:#f7f6f3; --panel:#ffffff; --ink:#1b1c1e; --muted:#6b6f76;
+    --line:#dcd9d2; --accent:#0b5d3b; --accent-soft:#e6f0ea; --red:#b3261e;
+    --warn:#fdf0ef; --ok:#eef5f1; --shadow:0 1px 2px rgba(0,0,0,.06);
+    box-sizing:border-box;
+    padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#16181a; --panel:#1f2225; --ink:#e9e8e4; --muted:#9aa0a8; --line:#34383d;
+      --accent:#6dd39b; --accent-soft:#233029; --red:#ff8a80; --warn:#332625; --ok:#1e2a23; --shadow:none;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#16181a; --panel:#1f2225; --ink:#e9e8e4; --muted:#9aa0a8; --line:#34383d;
+    --accent:#6dd39b; --accent-soft:#233029; --red:#ff8a80; --warn:#332625; --ok:#1e2a23; --shadow:none;
+  }
+  *,*::before,*::after{box-sizing:inherit}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Charter","Iowan Old Style","Georgia",serif; font-size:16px; line-height:1.45;
+    -webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+  .wrap{max-width:1040px; margin:0 auto; padding:14px 14px 64px}
+  header.top{position:sticky; top:env(safe-area-inset-top,0px); z-index:20; background:var(--bg);
+    border-bottom:1px solid var(--line); padding:10px 0 8px; margin-bottom:14px}
+  h1{font-size:18px; margin:0 0 7px; letter-spacing:.2px}
+  .bar{display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin-bottom:6px}
+  .bar:last-child{margin-bottom:0}
+  input[type=text]{flex:1 1 140px; min-width:110px; padding:7px 9px; border:1px solid var(--line);
+    border-radius:7px; background:var(--panel); color:var(--ink); font:inherit; font-size:14px}
+  select,button{font:inherit; font-size:13.5px; padding:7px 10px; border-radius:7px;
+    border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; max-width:46vw}
+  button:hover,select:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent); color:#fff; border-color:var(--accent)}
+  button.danger{background:var(--red); color:#fff; border-color:var(--red)}
+  button.on{background:var(--accent-soft); border-color:var(--accent)}
+  @media (prefers-color-scheme: dark){ button.primary,button.danger{color:#10231a} }
+  .status{font-size:12px; color:var(--muted); margin-left:auto; white-space:nowrap}
+  .tag{font-size:11.5px; color:var(--muted)}
+  nav.jump{display:flex; gap:6px; overflow-x:auto; padding:2px 0 4px}
+  nav.jump a{flex:none; font-size:12px; text-decoration:none; color:var(--muted);
+    border:1px solid var(--line); border-radius:20px; padding:3px 10px; background:var(--panel); white-space:nowrap}
+  nav.jump a:hover{color:var(--accent); border-color:var(--accent)}
+  .hide{display:none !important}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Partnership Checklist</h1>
+    <div class="bar" id="barFill">
+      <select id="sheetSel" title="Saved sheets"></select>
+      <input type="text" id="sheetName" placeholder="Whose sheet is this?" autocomplete="off">
+      <button id="newBtn">New</button>
+      <button id="delBtn">Delete</button>
+      <button id="todoBtn">Unanswered only</button>
+    </div>
+    <div class="bar hide" id="barCmp">
+      <span class="tag">Compare</span>
+      <select id="selA"></select>
+      <span class="tag">vs</span>
+      <select id="selB"></select>
+      <label class="tag" style="display:flex;gap:5px;align-items:center;cursor:pointer">
+        <input type="checkbox" id="showSame"> show agreed
+      </label>
+    </div>
+    <div class="bar">
+      <button id="modeBtn">Compare mode</button>
+      <button id="shareBtn">Send my answers</button>
+      <button id="importBtn">Load answers</button>
+      <button id="textBtn">Copy as text</button>
+      <button id="printBtn" class="primary">Print / PDF</button>
+      <span class="status" id="status">&nbsp;</span>
+    </div>
+    <nav class="jump" id="jump"></nav>
+  </header>
+
+  <style>
+    .panelbox{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; margin:0 0 14px}
+    .panelbox h3{margin:0 0 6px; font-size:14px}
+    .panelbox p{margin:0 0 8px; font-size:13px; color:var(--muted)}
+    textarea.code{width:100%; min-height:90px; resize:vertical; padding:8px; border:1px solid var(--line);
+      border-radius:7px; background:var(--bg); color:var(--ink);
+      font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; word-break:break-all}
+  </style>
+
+  <div class="panelbox hide" id="sharePanel">
+    <h3 id="shareTitle">Send your answers to your partner</h3>
+    <p id="shareHelp">Copy this code and email or text it. They open this same page, click <b>Load answers</b>, and paste it in.</p>
+    <textarea class="code" id="shareText" readonly></textarea>
+    <div class="bar"><button id="copyBtn" class="primary">Copy code</button><button id="shareClose">Close</button></div>
+  </div>
+
+  <div class="panelbox hide" id="importPanel">
+    <h3>Load a partner's answers</h3>
+    <p>Paste the code they sent. It is added as a new sheet — your own sheets are untouched.</p>
+    <textarea class="code" id="importText" placeholder="Paste code here"></textarea>
+    <div class="bar"><button id="loadBtn" class="primary">Load</button><button id="importClose">Close</button></div>
+  </div>
+
+  <style>
+    .cols{column-count:2; column-gap:20px}
+    @media (max-width:820px){ .cols{column-count:1} }
+    section{break-inside:avoid; -webkit-column-break-inside:avoid; background:var(--panel);
+      border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:0 0 16px; box-shadow:var(--shadow)}
+    h2{font-size:13px; text-transform:uppercase; letter-spacing:.9px; color:var(--accent);
+      margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line);
+      display:flex; gap:8px; align-items:baseline}
+    h2 .cnt{margin-left:auto; font-size:11px; letter-spacing:0; text-transform:none; color:var(--muted); font-weight:400}
+    .item{margin:0 0 14px}
+    .item:last-child{margin-bottom:2px}
+    .q{font-size:14.5px; margin:0 0 5px; font-weight:600}
+    label.opt{display:flex; gap:8px; align-items:flex-start; padding:3px 4px; margin:1px 0;
+      border-radius:6px; font-size:14px; cursor:pointer}
+    label.opt:hover{background:var(--accent-soft)}
+    label.opt input{margin:3px 0 0; accent-color:var(--accent); flex:none; width:15px; height:15px}
+    label.opt.on{background:var(--accent-soft)}
+    .yesno{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+    .yesno .q{flex:1 1 100%; font-weight:500}
+    .row{display:flex; flex-wrap:wrap; gap:6px}
+    .row label.opt{padding:3px 10px; border:1px solid var(--line); border-radius:20px}
+    .sub{margin-left:18px; border-left:2px solid var(--line); padding-left:8px}
+    .andlbl{font-size:11px; letter-spacing:1px; color:var(--muted); margin:5px 0 1px; text-transform:uppercase}
+    input.free{width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:6px;
+      background:transparent; color:var(--ink); font:inherit; font-size:14px}
+    .r{color:var(--red)}
+    .clear{font-size:11.5px; color:var(--muted); background:none; border:none; padding:2px 4px; cursor:pointer}
+    .clear:hover{color:var(--red); text-decoration:underline}
+    .cmp{margin:0 0 13px; padding:8px 9px; border-radius:8px; background:var(--warn)}
+    .cmp.same{background:var(--ok)}
+    .cmp .q{font-size:14px; margin-bottom:5px}
+    .side{font-size:13.5px; display:flex; gap:7px; margin:2px 0}
+    .who{flex:none; font-size:11px; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); min-width:72px; padding-top:2px}
+    .val{flex:1}
+    .val.blank{color:var(--muted); font-style:italic}
+    .fixrow{margin-top:6px}
+    .fixrow button{font-size:12px; padding:4px 9px}
+    .big{font-size:13px; color:var(--muted); margin:0 0 12px}
+    footer{color:var(--muted); font-size:11.5px; text-align:center; margin-top:8px}
+  </style>
+
+  <p class="big hide" id="cmpNote"></p>
+  <main id="form" class="cols"></main>
+  <footer>Saved in this browser. Use Send / Load to exchange sheets with a partner.</footer>
+</div>
+
+<script>
+/* ---- the scanned checklist, nothing else ---- */
+const FORM = [
+
+{t:"General approach", short:"General", items:[
+ {id:"g1", type:"yesno", q:"Is 1D-2C forcing to game?"},
+ {id:"g2", type:"yesno", q:"Does the Forcing 1NT response deny opening-bid values?"},
+ {id:"g3", type:"yesno", q:"Does opener's 2-level rebid of his major guarantee 6+ cards? (1H-2D-2H)"},
+ {id:"g4", type:"yesno", q:"Does opener's 2NT rebid guarantee stoppers in unbid suits? (1H-2D-2NT)"},
+ {id:"g5", type:"yesno", q:"Does opener's 2-level reverse rebid show extra values? (1H-2C-2S)"},
+ {id:"g6", type:"yesno", q:"Does opener's 3-level reverse rebid show extra values? (1S-2H-3C)"},
+ {id:"g7", type:"yesno", q:"Does opener's raise of responder's minor show extra values? (1H-2C-3C)"},
+ {id:"g8", type:"yesno", q:"If responder rebids his 2-over-1 suit (1S-2C-2S-3C), is it forcing?"}
+]},
+
+{t:"Responder's first bid after partner opens 1H or 1S", short:"Responses to 1M", items:[
+ {id:"r2c", type:"radio", q:"2C =", o:["3+ cards","4+ cards","5+ cards"],
+   extra:{id:"r2cx", type:"checks", o:["May be 9-11 pts. with a 6-card suit"]}},
+ {id:"r2d", type:"radio", q:"2D =", o:["4+ cards","5+ cards"],
+   extra:{id:"r2dx", type:"checks", o:["May be 9-11 pts. with a 6-card suit"]}},
+ {id:"r1nt", type:"radio", q:"1NT =", o:["5-11 pts., forcing","5-11 pts., semiforcing","Unlimited strength, forcing"]},
+ {id:"rsr", type:"radio", q:"Single raise (1S-2S)", o:[
+   "3+-card support, 5-10 pts.","Constructive: 3+-card support, 8-10 pts.","Constructive: exactly 3-card support, 8-10 pts."]},
+ {id:"rdr", type:"radio", q:"Double raise (1S-3S)", o:[
+   "Limit \u2014 4+-card support, 10-11 pts.","Weak \u2014 4+-card support, 3-7 pts."]},
+ {id:"rj3m", type:"radio", q:"Jump to 3 of a minor (1S-3C or 3D)", o:[
+   "Strong jump shift (18+ HCP)","Weak jump shift","Invitational \u2014 9-11 pts., 6+-card suit","Bergen raise (4-card support)"],
+   sub:{id:"rj3mb", type:"radio", o:[
+     "3C constructive single raise; 3D limit","3C limit; 3D constructive",
+     "3C constructive 4-card single raise or 3-card limit raise; 3D limit"]}},
+ {id:"rj3nt", type:"radio", q:"Jump to 3NT (1H-3NT)", o:[
+   "Balanced 12-14 pts., 2-card support","Balanced 15-17 pts., exactly 3334 or 3343","Forcing raise",
+   "Const. game raise \u2014 8-10 pts., 5-card support"]},
+ {id:"rother", type:"text", q:"Other"}
+]},
+
+{t:"Opener's rebid after responder's 2-over-1", short:"Opener's rebid", items:[
+ {id:"o2nt", type:"radio", q:"2NT rebid (1S-2C-2NT)", o:["12-14 pts., balanced","12-14 pts. or 18+ balanced"],
+   and:{id:"o2nts", type:"radio", o:["Promises stoppers in unbid suits","Does not promise stoppers in unbid suits"]}},
+ {id:"o3nt", type:"radio", q:"3NT rebid (1S-2C-3NT)", o:["15-17 pts., balanced","16-18 pts., balanced","18-19 pts., balanced"],
+   and:{id:"o3nts", type:"radio", o:["Promises stoppers in unbid suits","Does not promise stoppers in unbid suits"]}},
+ {id:"omin", type:"radio", q:"Minimum rebid of his major (1S-2C-2S)", o:[
+   "12+ pts., 6+ cards in his suit","12+ pts., may be 5+ cards in his suit"]},
+ {id:"ojump", type:"radio", q:"Jump rebid of his major (1S-2C-3S)", o:[
+   "16+ pts., good 6+ cards (3 of top 5 honors)","15+ pts., strong 6+ cards (one-loser suit)",
+   "15+ pts., solid suit","13+ pts., solid suit"]},
+ {id:"ofour", type:"radio", q:"Jump to four of his major (1S-2C-4S)", o:[
+   "Minimum, 7+-card suit","Minimum, solid 6+-card suit","Minimum, solid 6+-card suit, no outside A or K"]},
+ {id:"oraise", type:"radio", q:"Raise of responder's minor (1S-2C-3C)", o:[
+   "4+-card support, any strength","Extra values, 3+-card support","Extra values, 4+-card support"]},
+ {id:"ojraise", type:"radio", q:"Jump raise of responder's minor (1S-2C-4C)", o:[
+   "Minimum, 5+-card support","Extra values, 4+-card support","Ace-asking (keycard for responder's minor)"]},
+ {id:"ogame", type:"radio", q:"Jump to game in responder's major (1S-2H-4H)", o:[
+   "Minimum, 3+-card support","Minimum, 4+-card support","Minimum, 4+-card support, no outside A or K",
+   "Extra values, 3+-card support","Extra values, 4+-card support"]},
+ {id:"o64", type:"radio", q:"6-4 patterns: opener's second bid is", o:[
+   "Always the 6-card major","Always the 4-card suit","Always the 4-card suit if it's hearts",
+   "Depends on hand strength & suit quality"]},
+ {id:"o2d", type:"radio", q:"2D rebid after 2C response (1S-2C-2D)", o:[
+   "Natural \u2014 4+ diamonds","Shows stopper \u2014 3+ diamonds","Catchall \u2014 2+ diamonds"]},
+ {id:"orev2", type:"radio", q:"2-level reverse rebid (1H-2C-2S)", o:[
+   "4 spades, any strength","4 spades, extra values (15+ pts.)","4 spades, extra values (16-17+ pts.)"]},
+ {id:"orev3", type:"radio", q:"3-level reverse rebid (1S-2D-3C)", o:[
+   "4+-card suit, any strength","4+-card suit, extra values","5-card suit, any strength","5-card suit, extra values"]},
+ {id:"ojns", type:"radio", q:"Jump in a new suit (1S-2D-3H)", o:[
+   "4+-card suit, 18+ pts. (strong jump shift)","5-card suit, any strength","5-card suit, extra values",
+   "Splinter raise of responder's suit"]}
+]},
+
+{t:"Responder's second bid after making a 2-over-1", short:"Responder's rebid", items:[
+ {id:"s3c", type:"radio", q:"Rebid of his minor (1S-2C-Anything-3C)", o:[
+   "Forcing to game, 6+-card suit","Invitational, 6+-card suit","Invitational only if the opening bid was 1D",
+   "Invitational if opener showed a minimum, non-fitting hand (opener rebid 2D, 2H or 2S)"]},
+ {id:"snt", type:"checks", q:"Notrump rebids (1S-2C-2D-2NT or 3NT)", o:[
+   "2NT = Moderate extra values (14+ pts.)","3NT = Minimum (12-13 pts.) with stoppers"],
+   sub:{id:"snts", type:"radio", o:["Promises stoppers in unbid suits","Does not promise stoppers"]}},
+ {id:"slow", type:"checks", q:"Low-level raise of opener's major (1S-2C-2S-3S or 1S-2C-2H-2S) shows 3+-card support and:", o:[
+   "At least moderate extra values (14+ pts.)"],
+   sub:{id:"slowc", type:"checks", o:["Demands a cuebid"]}},
+ {id:"sj3", type:"radio", q:"Jump to 3 of opener's major (1S-2C-2D-3S)", o:[
+   "4-card support, extra values","3+-card support, extra values"],
+   and:{id:"sj3a", type:"checks", o:["Demands a cuebid from opener","Also promises strong 5+ cards in first suit"]}}
+]},
+
+{t:"Forcing notrump auctions", short:"Forcing 1NT", items:[
+ {id:"f2s", type:"radio", q:"\u201cImpossible 2S\u201d by responder (1H-1NT-2C-2S)", o:[
+   "Heart raise, 3-card support, 10-11 pts.",
+   "4+ cards in opener's minor OR 6+ cards in other minor, 10-11 pts. (relays opener to 2NT)",
+   "4+ cards in opener's minor, 10-11 pts."],
+   sub:{id:"f2ss", type:"radio", o:["Promises a spade stopper","Denies a spade stopper"]}},
+ {id:"fdbl", type:"radio", q:"If 4th hand overcalls (1H-P-1NT-[2C]), double is:", o:[
+   "Penalty","Extra values, shortness in the opponent's suit"]},
+ {id:"fpref", type:"radio", q:"Responder's preference to opener's major \u2014 1H-1NT-2C-2H \u2014 shows:", o:[
+   "Doubleton, 5-10 pts.",
+   "Doubleton, 5-10 pts. or weak 3-card raise, 5-7 pts. (1H-2H is a constructive raise, 8-10 pts.)"]},
+ {id:"f2nt", type:"radio", q:"If opener raises a Forcing 1NT to 2NT (1S-1NT-2NT), responder's bid of 3 of a suit is:", o:[
+   "Forcing to game, 5+-card suit","Weak signoff, 5+-card suit","Transfer"]}
+]}
+
+];
+
+/* ---- helpers ---- */
+const SUIT = {C:["\u2663",0],D:["\u2666",1],H:["\u2665",1],S:["\u2660",0]};
+function suitify(s){
+  return String(s).replace(/([1-7])([CDHS])(?![A-Za-z0-9])/g, function(m,n,l){
+    const x = SUIT[l];
+    return n + '<span class="' + (x[1] ? 'r' : '') + '">' + x[0] + '</span>';
+  });
+}
+function plain(s){ return String(s); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+function groups(it){
+  if (it.type === 'yesno') return [{id:it.id, type:'radio', o:['Yes','No'], tag:'', inline:true}];
+  if (it.type === 'text') return [{id:it.id, type:'free', o:null, tag:''}];
+  const g = [{id:it.id, type:it.type, o:it.o, tag:''}];
+  if (it.extra) g.push({id:it.extra.id, type:it.extra.type, o:it.extra.o, tag:''});
+  if (it.sub)   g.push({id:it.sub.id, type:it.sub.type, o:it.sub.o, tag:'then', indent:true});
+  if (it.and)   g.push({id:it.and.id, type:it.and.type, o:it.and.o, tag:'and'});
+  return g;
+}
+function answered(it, ans){
+  const g = groups(it)[0], v = ans[g.id];
+  if (g.type === 'free') return !!(v && String(v).trim());
+  if (g.type === 'checks') return !!(v && v.length);
+  return v !== undefined && v !== null && v !== '';
+}
+const ITEMS = [];
+FORM.forEach(function(s){ s.items.forEach(function(it){ ITEMS.push(it); }); });
+function findItem(id){ return ITEMS.filter(function(x){return x.id===id;})[0]; }
+
+/* ---- state ---- */
+const KEY = 'p21checklist.v1';
+let store = {sheets:[], current:null};
+let mode = 'fill', todoOnly = false;
+
+function newId(){ return 's' + Date.now().toString(36) + Math.floor(Math.random()*999).toString(36); }
+function normalise(){
+  if (!store || !Array.isArray(store.sheets)) store = {sheets:[], current:null};
+  if (!store.sheets.length) store.sheets.push({id:newId(), name:'My agreements', answers:{}});
+  if (!store.sheets.some(function(s){return s.id===store.current;})) store.current = store.sheets[0].id;
+}
+function loadLocal(){
+  try{ const raw = localStorage.getItem(KEY); if (raw) store = JSON.parse(raw); }catch(e){}
+  normalise();
+}
+function persist(){
+  try{ localStorage.setItem(KEY, JSON.stringify(store)); setStatus('saved'); }
+  catch(e){ setStatus('not saved in this browser'); }
+}
+function sheet(id){ return store.sheets.filter(function(s){return s.id===id;})[0]; }
+function cur(){ return sheet(store.current) || store.sheets[0]; }
+function A(){ return cur().answers; }
+
+/* ---- fill view ---- */
+function optGroup(g, ans){
+  const cls = (g.inline ? 'row' : '') + (g.indent ? ' sub' : '');
+  let h = g.tag ? '<div class="andlbl">' + esc(g.tag) + '</div>' : '';
+  h += '<div class="' + cls + '">';
+  g.o.forEach(function(text, i){
+    const val = String(i);
+    const on = g.type === 'radio' ? ans[g.id] === val : (ans[g.id]||[]).indexOf(val) >= 0;
+    h += '<label class="opt' + (on?' on':'') + '">' +
+      '<input type="' + (g.type==='radio'?'radio':'checkbox') + '" name="' + g.id + '" ' +
+      'data-g="' + g.id + '" data-v="' + val + '" data-t="' + g.type + '"' + (on?' checked':'') + '>' +
+      '<span>' + suitify(text) + '</span></label>';
+  });
+  return h + '</div>';
+}
+function renderFill(){
+  const ans = A();
+  let out = '';
+  FORM.forEach(function(sec, si){
+    let done = 0, body = '';
+    sec.items.forEach(function(it){
+      const ok = answered(it, ans);
+      if (ok) done++;
+      if (todoOnly && ok) return;
+      const inline = it.type === 'yesno';
+      body += '<div class="item' + (inline ? ' yesno' : '') + '">';
+      if (it.q) body += '<div class="q">' + suitify(it.q) + '</div>';
+      if (it.type === 'text'){
+        body += '<input class="free" type="text" data-g="'+it.id+'" data-t="text" value="'+esc(ans[it.id]||'')+'">';
+      } else {
+        groups(it).forEach(function(g){ body += optGroup(g, ans); });
+        body += '<button class="clear" data-clear="'+it.id+'">clear</button>';
+      }
+      body += '</div>';
+    });
+    if (todoOnly && !body) return;
+    out += '<section id="sec'+si+'"><h2>' + suitify(sec.t) +
+      '<span class="cnt">' + done + '/' + sec.items.length + '</span></h2>' + body + '</section>';
+  });
+  if (!out) out = '<div class="panelbox">Everything is answered.</div>';
+  $form.className = 'cols';
+  $form.innerHTML = out;
+}
+function updateCounts(){
+  const ans = A();
+  FORM.forEach(function(sec, si){
+    const el = document.querySelector('#sec'+si+' .cnt');
+    if (!el) return;
+    let done = 0;
+    sec.items.forEach(function(it){ if (answered(it, ans)) done++; });
+    el.textContent = done + '/' + sec.items.length;
+  });
+}
+
+/* ---- compare view ---- */
+function valText(g, ans, raw){
+  const v = ans[g.id];
+  const f = raw ? plain : suitify;
+  if (g.type === 'free') return (v && String(v).trim()) ? (raw ? String(v) : esc(v)) : null;
+  if (g.type === 'radio') return (v === undefined || v === null || v === '') ? null : f(g.o[Number(v)]);
+  const list = v || [];
+  if (!list.length) return null;
+  return list.map(function(i){ return f(g.o[Number(i)]); }).join(raw ? '; ' : '  +  ');
+}
+function sameVal(g, a, b){
+  const x = a[g.id], y = b[g.id];
+  if (g.type === 'checks') return (x||[]).slice().sort().join(',') === (y||[]).slice().sort().join(',');
+  return (x === undefined ? '' : x) === (y === undefined ? '' : y);
+}
+function renderCompare(){
+  const sa = sheet(selA.value), sb = sheet(selB.value);
+  if (!sa || !sb || sa.id === sb.id){
+    $form.className = '';
+    $form.innerHTML = '<div class="panelbox">Pick two different sheets to compare.</div>';
+    cmpNote.classList.add('hide');
+    return;
+  }
+  const showAll = showSame.checked;
+  let diffs = 0, html = '';
+  FORM.forEach(function(sec, si){
+    let body = '';
+    sec.items.forEach(function(it){
+      const gs = groups(it);
+      const agreed = gs.every(function(g){ return sameVal(g, sa.answers, sb.answers); });
+      if (agreed && !showAll) return;
+      if (!agreed) diffs++;
+      let rows = '';
+      gs.forEach(function(g){
+        const va = valText(g, sa.answers), vb = valText(g, sb.answers);
+        if (va === null && vb === null) return;
+        if (g.tag) rows += '<div class="andlbl">'+esc(g.tag)+'</div>';
+        rows += '<div class="side"><div class="who">'+esc(sa.name||'A')+'</div><div class="val'+(va?'':' blank')+'">'+(va||'\u2014')+'</div></div>' +
+                '<div class="side"><div class="who">'+esc(sb.name||'B')+'</div><div class="val'+(vb?'':' blank')+'">'+(vb||'\u2014')+'</div></div>';
+      });
+      if (!rows) rows = '<div class="side"><div class="val blank">neither answered</div></div>';
+      body += '<div class="cmp'+(agreed?' same':'')+'"><div class="q">'+suitify(it.q||'')+'</div>'+rows+
+        (agreed ? '' : '<div class="fixrow"><button data-take="1" data-item="'+it.id+'">Use '+esc(sb.name||'B')+'\u2019s answer</button></div>') +
+        '</div>';
+    });
+    if (body) html += '<section id="sec'+si+'"><h2>'+suitify(sec.t)+'</h2>'+body+'</section>';
+  });
+  if (!html) html = '<div class="panelbox">No differences.</div>';
+  cmpNote.classList.remove('hide');
+  cmpNote.innerHTML = '<b>'+diffs+'</b> item'+(diffs===1?'':'s')+' to discuss. The left sheet (' +
+    esc(sa.name||'A') + ') is the master \u2014 the button copies into it.';
+  $form.className = 'cols';
+  $form.innerHTML = html;
+}
+function render(){ if (mode === 'fill') renderFill(); else renderCompare(); }
+
+/* ---- wiring ---- */
+const $form = document.getElementById('form');
+const $sel = document.getElementById('sheetSel');
+const $name = document.getElementById('sheetName');
+const $status = document.getElementById('status');
+const selA = document.getElementById('selA');
+const selB = document.getElementById('selB');
+const showSame = document.getElementById('showSame');
+const cmpNote = document.getElementById('cmpNote');
+const barFill = document.getElementById('barFill');
+const barCmp = document.getElementById('barCmp');
+const sharePanel = document.getElementById('sharePanel');
+const importPanel = document.getElementById('importPanel');
+function setStatus(s){ $status.textContent = s; }
+
+document.getElementById('jump').innerHTML = FORM.map(function(s,i){
+  return '<a href="#sec'+i+'">'+esc(s.short||s.t)+'</a>';
+}).join('');
+
+function drawSelects(){
+  const opts = store.sheets.map(function(s){
+    return '<option value="'+s.id+'">'+esc(s.name||'Untitled')+'</option>';
+  }).join('');
+  $sel.innerHTML = opts; $sel.value = store.current;
+  const a = selA.value, b = selB.value;
+  selA.innerHTML = opts; selB.innerHTML = opts;
+  selA.value = sheet(a) ? a : store.current;
+  const others = store.sheets.filter(function(s){ return s.id !== selA.value; });
+  selB.value = (sheet(b) && b !== selA.value) ? b : ((others[0]||{}).id || store.current);
+  $name.value = cur().name || '';
+}
+
+$form.addEventListener('click', function(e){
+  const c = e.target.closest('[data-clear]');
+  if (c){
+    const it = findItem(c.getAttribute('data-clear'));
+    if (it){ groups(it).forEach(function(g){ delete A()[g.id]; }); persist(); render(); }
+    return;
+  }
+  const t = e.target.closest('[data-take]');
+  if (t){
+    const it = findItem(t.getAttribute('data-item'));
+    const sa = sheet(selA.value), sb = sheet(selB.value);
+    if (!it || !sa || !sb) return;
+    groups(it).forEach(function(g){
+      const v = sb.answers[g.id];
+      if (v === undefined) delete sa.answers[g.id]; else sa.answers[g.id] = v;
+    });
+    persist(); renderCompare();
+  }
+});
+$form.addEventListener('change', function(e){
+  const el = e.target, g = el.getAttribute && el.getAttribute('data-g');
+  if (!g) return;
+  const t = el.getAttribute('data-t'), ans = A();
+  if (t === 'text'){ ans[g] = el.value; }
+  else if (t === 'radio'){
+    ans[g] = el.getAttribute('data-v');
+    $form.querySelectorAll('input[name="'+g+'"]').forEach(function(i){
+      i.closest('label').classList.toggle('on', i.checked);
+    });
+  } else {
+    const v = el.getAttribute('data-v'), c = ans[g] || [];
+    ans[g] = el.checked ? c.concat([v]) : c.filter(function(x){return x!==v;});
+    el.closest('label').classList.toggle('on', el.checked);
+  }
+  persist(); updateCounts();
+});
+$form.addEventListener('input', function(e){
+  const el = e.target;
+  if (el.getAttribute && el.getAttribute('data-t') === 'text'){
+    A()[el.getAttribute('data-g')] = el.value; persist(); updateCounts();
+  }
+});
+
+$sel.addEventListener('change', function(){ store.current = $sel.value; persist(); drawSelects(); render(); });
+$name.addEventListener('input', function(){ cur().name = $name.value; persist(); drawSelects(); });
+selA.addEventListener('change', renderCompare);
+selB.addEventListener('change', renderCompare);
+showSame.addEventListener('change', renderCompare);
+
+document.getElementById('newBtn').addEventListener('click', function(){
+  const s = {id:newId(), name:'New sheet', answers:{}};
+  store.sheets.push(s); store.current = s.id;
+  persist(); drawSelects(); render(); $name.focus(); $name.select();
+});
+
+const $del = document.getElementById('delBtn');
+let armed = false, armTimer = null;
+function disarm(){ armed = false; clearTimeout(armTimer); $del.textContent = 'Delete'; $del.classList.remove('danger'); }
+$del.addEventListener('click', function(){
+  if (store.sheets.length < 2){ setStatus('cannot delete the only sheet'); return; }
+  if (!armed){
+    armed = true; $del.textContent = 'Tap again to delete'; $del.classList.add('danger');
+    armTimer = setTimeout(disarm, 4000); return;
+  }
+  disarm();
+  const id = store.current;
+  store.sheets = store.sheets.filter(function(s){ return s.id !== id; });
+  store.current = store.sheets[0].id;
+  if (selA.value === id) selA.value = store.current;
+  if (selB.value === id) selB.value = store.current;
+  persist(); drawSelects(); render(); setStatus('deleted');
+});
+
+const $todo = document.getElementById('todoBtn');
+$todo.addEventListener('click', function(){
+  todoOnly = !todoOnly;
+  this.classList.toggle('on', todoOnly);
+  this.textContent = todoOnly ? 'Showing unanswered' : 'Unanswered only';
+  if (mode === 'fill') renderFill();
+});
+
+document.getElementById('modeBtn').addEventListener('click', function(){
+  mode = (mode === 'fill') ? 'compare' : 'fill';
+  this.textContent = (mode === 'fill') ? 'Compare mode' : 'Back to filling';
+  barFill.classList.toggle('hide', mode !== 'fill');
+  barCmp.classList.toggle('hide', mode !== 'compare');
+  cmpNote.classList.toggle('hide', mode !== 'compare');
+  render();
+});
+
+function encode(obj){ return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))).replace(/=+$/,''); }
+function decode(str){ return JSON.parse(decodeURIComponent(escape(atob(str.trim().replace(/\s+/g,''))))); }
+
+function openSharePanel(title, help, value, wide){
+  document.getElementById('shareTitle').textContent = title;
+  document.getElementById('shareHelp').innerHTML = help;
+  const ta = document.getElementById('shareText');
+  ta.value = value;
+  ta.style.fontFamily = wide ? 'inherit' : '';
+  ta.style.fontSize = wide ? '13px' : '';
+  ta.style.wordBreak = wide ? 'normal' : 'break-all';
+  ta.style.minHeight = wide ? '260px' : '';
+  sharePanel.classList.remove('hide'); importPanel.classList.add('hide');
+  window.scrollTo(0,0);
+}
+document.getElementById('shareBtn').addEventListener('click', function(){
+  const s = cur();
+  openSharePanel('Send your answers to your partner',
+    'Copy this code and email or text it. They open this same page, click <b>Load answers</b>, and paste it in.',
+    encode({n:s.name||'Partner', a:s.answers}), false);
+});
+
+function asText(){
+  const s = cur(), ans = s.answers;
+  const out = ['PARTNERSHIP CHECKLIST \u2014 ' + (s.name || 'my agreements'), ''];
+  FORM.forEach(function(sec){
+    const lines = [];
+    sec.items.forEach(function(it){
+      const parts = [];
+      groups(it).forEach(function(g){
+        const v = valText(g, ans, true);
+        if (v) parts.push((g.tag ? g.tag.toUpperCase() + ' ' : '') + v);
+      });
+      if (parts.length) lines.push('  ' + (it.q || '') + '\n      ' + parts.join('\n      '));
+    });
+    if (lines.length){ out.push(sec.t.toUpperCase()); out.push(lines.join('\n')); out.push(''); }
+  });
+  if (out.length <= 2) out.push('(nothing filled in yet)');
+  return out.join('\n');
+}
+document.getElementById('textBtn').addEventListener('click', function(){
+  openSharePanel('Your answers as plain text',
+    'For emailing to your partner or keeping a copy. Only the questions you answered are listed.',
+    asText(), true);
+});
+document.getElementById('copyBtn').addEventListener('click', function(){
+  const ta = document.getElementById('shareText');
+  ta.focus(); ta.select(); ta.setSelectionRange(0, 999999);
+  if (navigator.clipboard){
+    navigator.clipboard.writeText(ta.value).then(function(){ setStatus('copied'); },
+      function(){ setStatus('select the text and copy'); });
+    return;
+  }
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){}
+  setStatus(ok ? 'copied' : 'select the text and copy');
+});
+document.getElementById('shareClose').addEventListener('click', function(){ sharePanel.classList.add('hide'); });
+document.getElementById('importBtn').addEventListener('click', function(){
+  importPanel.classList.remove('hide'); sharePanel.classList.add('hide');
+  document.getElementById('importText').focus(); window.scrollTo(0,0);
+});
+document.getElementById('importClose').addEventListener('click', function(){ importPanel.classList.add('hide'); });
+document.getElementById('loadBtn').addEventListener('click', function(){
+  let d;
+  try{ d = decode(document.getElementById('importText').value); }
+  catch(e){ setStatus('code not recognised'); return; }
+  if (!d || typeof d.a !== 'object'){ setStatus('code not recognised'); return; }
+  const s = {id:newId(), name:(d.n||'Partner') + ' (received)', answers:d.a};
+  store.sheets.push(s); store.current = s.id;
+  document.getElementById('importText').value = '';
+  importPanel.classList.add('hide');
+  persist(); drawSelects(); render(); setStatus('loaded');
+});
+
+/* printing is blocked when the page runs inside another page, so only offer it on the real site */
+(function(){
+  let framed = true;
+  try{ framed = window.self !== window.top; }catch(e){}
+  const b = document.getElementById('printBtn');
+  if (framed) b.classList.add('hide');
+  else b.addEventListener('click', function(){ window.print(); });
+})();
+
+/* export to Markdown: hand over the whole sheet, not just what is on screen */
+addEventListener('claude:export', function(e){
+  const ans = A(), rows = [];
+  FORM.forEach(function(sec){
+    sec.items.forEach(function(it){
+      const parts = [];
+      groups(it).forEach(function(g){
+        const v = valText(g, ans, true);
+        if (v) parts.push((g.tag ? g.tag.toUpperCase() + ' ' : '') + v);
+      });
+      rows.push({Section: sec.t, Question: it.q || '', Agreement: parts.join(' / ') || '(not answered)'});
+    });
+  });
+  e.detail.setRows('#form', rows);
+});
+
+/* survive a republish */
+function boot(d){
+  if (d && d.store && Array.isArray(d.store.sheets)){
+    store = d.store; mode = d.mode || 'fill'; todoOnly = !!d.todoOnly;
+    normalise();
+  } else {
+    loadLocal();
+  }
+  if (mode === 'compare'){
+    const b = document.getElementById('modeBtn');
+    b.textContent = 'Back to filling';
+    barFill.classList.add('hide'); barCmp.classList.remove('hide');
+  }
+  if (todoOnly){ $todo.classList.add('on'); $todo.textContent = 'Showing unanswered'; }
+  drawSelects(); render(); setStatus('');
+}
+window.claude?.hot?.snapshot(function(){ return {store:store, mode:mode, todoOnly:todoOnly}; });
+if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(null);
+</script>
+</body>
+</html>
